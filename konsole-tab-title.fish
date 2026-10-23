@@ -30,7 +30,7 @@ set -q KTT_SUCCESS_FLASH; or set -g KTT_SUCCESS_FLASH 1
 set -q KTT_FAIL_FLASH;   or set -g KTT_FAIL_FLASH 2
 
 set -g KTT_SESSION_COMMANDS \
-    firefox chromium brave epiphany \
+    firefox chromium brave epiphany antigravity \
     discord telegram-desktop signal-desktop \
     spotify vlc mpv \
     obsidian logseq notion gnuplot \
@@ -76,7 +76,7 @@ set -g KTT_SESSION_COMMANDS \
     irssi weechat \
     jupyter \
     msfconsole \
-    gdb lldb \
+    gdb lldb agy \
     nmtui nmcli \
     wireshark \
     hashcat \

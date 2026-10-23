@@ -32,7 +32,7 @@ KTT_SESSION_COMMANDS=(
     discord telegram-desktop signal-desktop
     spotify vlc mpv gnuplot
     obsidian logseq notion
-    thunderbird
+    thunderbird antigravity
     gimp inkscape krita kdenlive
     steam lutris
     vim nvim vi
@@ -72,7 +72,7 @@ KTT_SESSION_COMMANDS=(
     mutt neomutt aerc
     ssh mosh
     irssi weechat
-    jupyter
+    jupyter agy
     msfconsole
     gdb lldb
     nmtui nmcli

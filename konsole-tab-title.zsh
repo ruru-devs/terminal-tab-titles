@@ -41,7 +41,7 @@ KTT_SESSION_COMMANDS=(
     discord telegram-desktop signal-desktop
     spotify vlc mpv gnuplot
     obsidian logseq notion
-    thunderbird
+    thunderbird antigravity
     gimp inkscape krita kdenlive
     steam lutris
 
@@ -93,6 +93,7 @@ KTT_SESSION_COMMANDS=(
     irssi weechat
 
     # Dev / security tools
+    agy
     jupyter        # catches: jupyter, jupyter-lab, jupyter-notebook
     msfconsole
     gdb lldb
