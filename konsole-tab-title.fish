@@ -561,6 +561,9 @@ function _ktt_parse_task
                 printf 'ngrok'
             end
 
+        case ask
+            printf 'Query'
+
         case '*'
             printf '%s' $head
     end

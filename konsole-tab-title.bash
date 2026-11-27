@@ -504,6 +504,9 @@ _ktt_parse_task() {
             if [[ -n "$port" ]]; then printf 'ngrok:%s' "$port"
             else printf 'ngrok'; fi ;;
 
+        ask)
+            printf 'Query' ;;
+
         *) printf '%s' "$head" ;;
     esac
 
