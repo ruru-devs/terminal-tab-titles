@@ -111,6 +111,14 @@ function _ktt_trunc
     printf '%s' "$s"
 end
 
+function _ktt_dir_name
+    if test "$PWD" = "$HOME"
+        printf '~'
+    else
+        printf '%s' (basename $PWD)
+    end
+end
+
 function _ktt_is_session_cmd
     contains -- $argv[1] $KTT_SESSION_COMMANDS
 end
@@ -558,7 +566,11 @@ function _ktt_preexec --on-event fish_preexec
 
     if _ktt_is_session_cmd $head
         set -g _ktt_is_session 1
-        set -g _ktt_last_title (_ktt_trunc $head)
+        if test "$head" = agy
+            set -g _ktt_last_title "agy - "(_ktt_trunc (_ktt_dir_name))
+        else
+            set -g _ktt_last_title (_ktt_trunc $head)
+        end
         _ktt_set_tab "🟣 $_ktt_last_title"
     else
         set -g _ktt_is_session 0
@@ -578,10 +590,8 @@ function _ktt_precmd --on-event fish_postexec
     set -l idle_title
     if test -n "$CONDA_DEFAULT_ENV" -a "$CONDA_DEFAULT_ENV" != base
         set idle_title $CONDA_DEFAULT_ENV
-    else if test "$PWD" = "$HOME"
-        set idle_title "~"
     else
-        set idle_title (basename $PWD)
+        set idle_title (_ktt_dir_name)
     end
     set idle_title (_ktt_trunc $idle_title)
 

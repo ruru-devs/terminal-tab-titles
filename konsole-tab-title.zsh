@@ -141,6 +141,16 @@ _ktt_trunc() {
     print -r -- "$s"
 }
 
+# Return the current directory's display name (~ for $HOME, otherwise basename)
+_ktt_dir_name() {
+    if [[ "$PWD" == "$HOME" ]]; then
+        print -r -- "~"
+    else
+        local name="${PWD:t}"
+        print -r -- "${name:-/}"
+    fi
+}
+
 # Return 0 if $1 is in the session list
 _ktt_is_session_cmd() {
     local cmd="$1"
@@ -734,7 +744,11 @@ _ktt_preexec() {
 
     if _ktt_is_session_cmd "$head"; then
         _ktt_is_session=1
-        _ktt_last_title="$(_ktt_trunc "$head")"
+        if [[ "$head" == "agy" ]]; then
+            _ktt_last_title="agy - $(_ktt_trunc "$(_ktt_dir_name)")"
+        else
+            _ktt_last_title="$(_ktt_trunc "$head")"
+        fi
         _ktt_set_tab "🟣 ${_ktt_last_title}"
     else
         _ktt_is_session=0
@@ -755,10 +769,8 @@ _ktt_precmd() {
     local idle_title
     if [[ -n "$CONDA_DEFAULT_ENV" && "$CONDA_DEFAULT_ENV" != "base" ]]; then
         idle_title="$CONDA_DEFAULT_ENV"
-    elif [[ "$PWD" == "$HOME" ]]; then
-        idle_title="~"
     else
-        idle_title="${PWD:t}"
+        idle_title="$(_ktt_dir_name)"
     fi
     idle_title="$(_ktt_trunc "$idle_title")"
 
