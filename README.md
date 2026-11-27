@@ -127,7 +127,7 @@ The parser understands the following commands and extracts a meaningful title fr
 
 ### Session commands (🟣)
 
-These are treated as interactive sessions rather than tasks. The title shows the program name while it's running and reverts to 🟢 idle when you exit.
+These are treated as interactive sessions rather than tasks. The title shows the program name while it's running and reverts to 🟢 idle when you exit. (Running `agy` is a special case that shows `🟣 agy - <directory>` using the current folder's basename, truncated to `KTT_MAX_LEN`.)
 
 Editors & pagers: `vim`, `nvim`, `nano`, `micro`, `emacs`, `helix`, `less`, `more`
 
@@ -217,6 +217,32 @@ Add the following line to `~/.screenrc`:
 
 ```
 termcapinfo xterm* 'ts=\E]2;:fs=\007:ds=\E]2;\007'
+```
+
+---
+
+## Custom tab titles (`tabname`)
+
+You can pin a custom title for the current tab that stays locked across commands (and ignores `KTT_MAX_LEN`) until you deactivate it or close the tab:
+
+```sh
+tabname "[purple] My Custom Title"
+```
+
+Available icon tags:
+
+| Tag | Icon |
+| --- | ---- |
+| `[purple]` | 🟣 |
+| `[red]` | 🔴 |
+| `[green]` | 🟢 |
+| `[tick]` | ✔ |
+| `[cross]` | ❌ |
+
+To deactivate the custom title and return to normal dynamic tab titles, run `tabname` with no arguments:
+
+```sh
+tabname
 ```
 
 ---

@@ -122,6 +122,7 @@ _ktt_last_title=""        # extracted title (used for flash display)
 _ktt_is_session=0         # 1 if last command was a session
 _ktt_generation=0         # incremented on every preexec; flash subshells bail
                           # if the counter has moved on (race condition guard)
+_ktt_custom_title=""      # non-empty when tab title is pinned via tabname
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -148,6 +149,31 @@ _ktt_dir_name() {
     else
         local name="${PWD:t}"
         print -r -- "${name:-/}"
+    fi
+}
+
+# Replace tag shorthands ([purple], [red], [green], [tick], [cross]) with icons
+_ktt_format_custom_title() {
+    local s="$1"
+    s="${s//\[purple\]/🟣}"
+    s="${s//\[red\]/🔴}"
+    s="${s//\[green\]/🟢}"
+    s="${s//\[tick\]/✔}"
+    s="${s//\[cross\]/❌}"
+    print -r -- "$s"
+}
+
+# Pin a custom tab title for the current tab, or call with no args to unpin
+tabname() {
+    (( _ktt_generation++ ))
+    _ktt_last_cmd=""
+    _ktt_is_session=0
+    if (( $# == 0 )) || [[ -z "$*" ]]; then
+        _ktt_custom_title=""
+        _ktt_precmd
+    else
+        _ktt_custom_title="$(_ktt_format_custom_title "$*")"
+        _ktt_set_tab "$_ktt_custom_title"
     fi
 }
 
@@ -724,6 +750,8 @@ _ktt_preexec() {
     local -a words
     words=("${(z)raw}")
     local head="${words[1]}"
+    [[ "$head" == "tabname" ]] && return
+    [[ -n "$_ktt_custom_title" ]] && return
 
     # Strip sudo/env/time/nice/nohup wrappers to find the real command
     local -a wrappers=(sudo env time nice nohup strace watch doas)
@@ -764,6 +792,11 @@ _ktt_preexec() {
 # ---------------------------------------------------------------------------
 _ktt_precmd() {
     local exit_code=$?
+
+    if [[ -n "$_ktt_custom_title" ]]; then
+        _ktt_set_tab "$_ktt_custom_title"
+        return
+    fi
 
     # Build idle title
     local idle_title

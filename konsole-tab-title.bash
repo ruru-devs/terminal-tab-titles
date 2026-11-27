@@ -94,6 +94,7 @@ _ktt_last_title=""
 _ktt_is_session=0
 _ktt_generation=0
 _ktt_preexec_invoked=0
+_ktt_custom_title=""
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -117,6 +118,29 @@ _ktt_dir_name() {
     else
         local name="${PWD##*/}"
         printf '%s' "${name:-/}"
+    fi
+}
+
+_ktt_format_custom_title() {
+    local s="$1"
+    s="${s//\[purple\]/🟣}"
+    s="${s//\[red\]/🔴}"
+    s="${s//\[green\]/🟢}"
+    s="${s//\[tick\]/✔}"
+    s="${s//\[cross\]/❌}"
+    printf '%s' "$s"
+}
+
+tabname() {
+    (( _ktt_generation++ ))
+    _ktt_last_cmd=""
+    _ktt_is_session=0
+    if (( $# == 0 )) || [[ -z "$*" ]]; then
+        _ktt_custom_title=""
+        _ktt_precmd 0
+    else
+        _ktt_custom_title="$(_ktt_format_custom_title "$*")"
+        _ktt_set_tab "$_ktt_custom_title"
     fi
 }
 
@@ -496,6 +520,8 @@ _ktt_preexec() {
     local -a words
     read -ra words <<< "$raw"
     local head="${words[0]:-}"
+    [[ "$head" == "tabname" ]] && return
+    [[ -n "$_ktt_custom_title" ]] && return
 
     # Strip wrappers to find real head for session check
     local -a wrappers=(sudo env time nice nohup strace watch doas)
@@ -534,6 +560,11 @@ _ktt_preexec() {
 # ---------------------------------------------------------------------------
 _ktt_precmd() {
     local exit_code="$1"
+
+    if [[ -n "$_ktt_custom_title" ]]; then
+        _ktt_set_tab "$_ktt_custom_title"
+        return
+    fi
 
     local idle_title
     if [[ -n "${CONDA_DEFAULT_ENV:-}" && "$CONDA_DEFAULT_ENV" != "base" ]]; then

@@ -94,6 +94,7 @@ set -g _ktt_last_cmd ""
 set -g _ktt_last_title ""
 set -g _ktt_is_session 0
 set -g _ktt_generation 0
+set -g _ktt_custom_title ""
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -116,6 +117,30 @@ function _ktt_dir_name
         printf '~'
     else
         printf '%s' (basename $PWD)
+    end
+end
+
+function _ktt_format_custom_title
+    set -l s $argv[1]
+    set s (string replace -a '[purple]' '🟣' -- $s)
+    set s (string replace -a '[red]' '🔴' -- $s)
+    set s (string replace -a '[green]' '🟢' -- $s)
+    set s (string replace -a '[tick]' '✔' -- $s)
+    set s (string replace -a '[cross]' '❌' -- $s)
+    printf '%s' $s
+end
+
+function tabname
+    set -g _ktt_generation (math $_ktt_generation + 1)
+    set -g _ktt_last_cmd ""
+    set -g _ktt_is_session 0
+    set -l title (string join ' ' -- $argv)
+    if test -z "$title"
+        set -g _ktt_custom_title ""
+        _ktt_precmd 0
+    else
+        set -g _ktt_custom_title (_ktt_format_custom_title "$title")
+        _ktt_set_tab "$_ktt_custom_title"
     end
 end
 
@@ -550,6 +575,8 @@ function _ktt_preexec --on-event fish_preexec
 
     # Naive whitespace split (sufficient for title extraction)
     set -l words (string split ' ' -- $raw)
+    test "$words[1]" = tabname; and return
+    test -n "$_ktt_custom_title"; and return
 
     # Strip wrappers to find real head for session check
     set -l wrappers sudo env time nice nohup strace watch doas
@@ -586,6 +613,11 @@ end
 # ---------------------------------------------------------------------------
 function _ktt_precmd --on-event fish_postexec
     set -l exit_code $argv[1]
+
+    if test -n "$_ktt_custom_title"
+        _ktt_set_tab "$_ktt_custom_title"
+        return
+    end
 
     set -l idle_title
     if test -n "$CONDA_DEFAULT_ENV" -a "$CONDA_DEFAULT_ENV" != base
